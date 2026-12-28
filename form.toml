@@ -1,0 +1,715 @@
+# What can be decided for faces. The layout is described in cds/docs/LAYOUT.md.
+contract = 1
+category = "face"
+shape = "fields"
+about = "How a face looks and behaves: essence, features, expression, gaze, hair, attire."
+
+[[group]]
+id = "essence"
+about = "What makes this face recognisable at once. Filling only these three fields gives a usable entry; entries can be compared and mixed by them."
+
+[[group]]
+id = "overview"
+about = "Broad casting traits, configural spacing and head hair that place the person at a glance."
+
+[[group]]
+id = "features"
+about = "Permanent facial structure: eyes, brows, nose, mouth, cheekbones, jaw and chin."
+
+[[group]]
+id = "surface"
+about = "Facial hair, skin texture, age lines, permanent marks and cosmetics."
+
+[[group]]
+id = "expression"
+about = "Transient facial state: expression, eyelids, mouth posture, gaze and head turn."
+
+[[group]]
+id = "dress"
+about = "Eyewear, headwear and framing upper-body attire."
+
+# --- essence ---
+
+[[field]]
+id = "character"
+group = "essence"
+about = "The few adjectives that fit this face and bearing at a glance, strongest first (for example: sharp-eyed, weathered, unhurried)."
+type = "list"
+identity = true
+check = "person"
+source = ["openai-image-prompting"]
+
+[[field]]
+id = "signature"
+group = "essence"
+about = "The one visual deviation or configural trait by which this face stands out among a hundred (for example: close-set eyes under heavy flat brows, or a crooked half-smile with a chin cleft)."
+type = "text"
+identity = true
+check = "model"
+source = ["caricature", "face-perception", "bfl-character-consistency", "bfl-prompting-building", "openai-image-prompting"]
+
+[[field]]
+id = "never"
+group = "essence"
+about = "What this face must never become or lose (for example: never smooth out the brow lines, never widen the smile)."
+type = "list"
+identity = true
+check = "model"
+source = ["bfl-prompting-technical", "google-image-generation", "openai-image-prompting"]
+
+# --- overview ---
+
+[[field]]
+id = "age"
+group = "overview"
+about = "How old the face looks, in years (perceived age)."
+type = "number"
+unit = "years"
+min = 0
+max = 120
+identity = true
+check = "model"
+source = ["makehuman-human", "monk-skin-tone"]
+
+[[field]]
+id = "presentation"
+group = "overview"
+about = "Perceived gender presentation of the face."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["monk-skin-tone", "makehuman-human"]
+values = [
+  { id = "feminine", about = "reads as feminine" },
+  { id = "masculine", about = "reads as masculine" },
+  { id = "androgynous", about = "reads as balanced or between both" },
+]
+
+[[field]]
+id = "skin-tone"
+group = "overview"
+about = "Visual lightness of the skin across the full human range (informed by the Monk Skin Tone scale and FISWG skin luminance); pair with skin-undertone for hue."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["monk-skin-tone", "fiswg-features"]
+values = [
+  { id = "very-light", about = "pale or porcelain skin (MST 1–2)" },
+  { id = "light", about = "fair to light skin (MST 3–4)" },
+  { id = "light-medium", about = "light-medium skin (MST 5)" },
+  { id = "medium", about = "medium skin (MST 6)" },
+  { id = "medium-deep", about = "tan to medium-deep brown skin (MST 7–8)" },
+  { id = "deep", about = "deep brown skin (MST 9)" },
+  { id = "very-deep", about = "very deep brown to black skin (MST 10)" },
+]
+
+[[field]]
+id = "skin-undertone"
+group = "overview"
+about = "Underlying skin hue or tonality (FISWG skin tone color)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "cool", about = "pink, red or bluish undertone" },
+  { id = "neutral", about = "balanced undertone without strong warm or cool cast" },
+  { id = "warm", about = "golden, peach or yellow undertone" },
+  { id = "olive", about = "muted green or yellow-grey undertone" },
+]
+
+[[field]]
+id = "face-shape"
+group = "overview"
+about = "Overall frontal contour of the face (FISWG face/head outline)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "model-sheet"]
+values = [
+  { id = "oval", about = "longer than wide, gently rounded jawline" },
+  { id = "round", about = "width and length nearly equal, full cheeks" },
+  { id = "square", about = "broad forehead and angular jaw of similar width" },
+  { id = "oblong", about = "long and narrow with straight sides" },
+  { id = "heart", about = "wider forehead tapering to a narrow chin" },
+  { id = "diamond", about = "widest at the cheekbones, narrow forehead and chin" },
+  { id = "triangle", about = "narrower forehead widening toward the jaw" },
+]
+
+[[field]]
+id = "proportions"
+group = "overview"
+about = "Configural spacing and relative scale between features (FISWG face/head composition; configural face perception and caricature variance)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "face-perception", "caricature"]
+values = [
+  { id = "close-set-eyes", about = "eyes set narrower than one eye-width apart" },
+  { id = "wide-set-eyes", about = "eyes set wider than one eye-width apart" },
+  { id = "high-forehead", about = "tall upper third above the brows" },
+  { id = "compact-midface", about = "short distance from eyes to upper lip" },
+  { id = "long-midface", about = "tall midface from eyes to upper lip" },
+  { id = "large-features", about = "broad eyes, nose or mouth relative to head size" },
+  { id = "delicate-features", about = "fine, compact features relative to head size" },
+]
+
+[[field]]
+id = "build"
+group = "overview"
+about = "Overall facial fullness, submental contour and neck/shoulder build (FISWG chin/neck, MakeHuman muscle/body proportions, CelebA Chubby/Double Chin, OpenAI body shape)."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "makehuman-human", "celeba-consistency", "openai-image-prompting"]
+values = [
+  { id = "gaunt", about = "very lean, sunken cheeks and sharp neck/jaw contours" },
+  { id = "lean", about = "slender facial soft tissue and neck" },
+  { id = "average", about = "balanced facial fullness and neck proportions" },
+  { id = "full", about = "rounded cheeks, softer jawline and fuller neck" },
+  { id = "heavy", about = "pronounced facial fullness, double chin and broad neck/shoulders" },
+]
+
+[[field]]
+id = "eye-colour"
+group = "overview"
+about = "Iris colour."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "makehuman-human"]
+values = [
+  { id = "brown", about = "light to dark brown iris" },
+  { id = "hazel", about = "mixed brown and green or gold iris" },
+  { id = "amber", about = "solid golden-brown or copper iris" },
+  { id = "green", about = "green iris" },
+  { id = "blue", about = "blue iris" },
+  { id = "grey", about = "grey iris" },
+]
+
+[[field]]
+id = "hairline"
+group = "overview"
+about = "Contour of the forehead hairline and any pattern loss (FISWG hair/baldness pattern). Setting \"bald\" means no head hair at all, so omit hair-colour, hair-texture and hair-style; for crown or temple loss that leaves side or back hair, use \"receding\" or an open value and keep the hair fields."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "fiswg-stability"]
+values = [
+  { id = "low", about = "sits low across the forehead" },
+  { id = "straight", about = "even horizontal line" },
+  { id = "rounded", about = "smooth curved arc" },
+  { id = "widows-peak", about = "central downward point on the forehead" },
+  { id = "receding", about = "recessed at the temples or crown, with remaining hair" },
+  { id = "bald", about = "no head hair (completely bald or clean-shaven scalp)" },
+]
+
+[[field]]
+id = "hair-colour"
+group = "overview"
+about = "Main colour of the head hair; use open text for dyed shades, streaks or salt-and-pepper. Omit when hairline = \"bald\"."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "black", about = "black hair" },
+  { id = "dark-brown", about = "dark brown hair" },
+  { id = "brown", about = "medium brown hair" },
+  { id = "light-brown", about = "light brown hair" },
+  { id = "blonde", about = "blonde hair" },
+  { id = "red", about = "red, auburn or ginger hair" },
+  { id = "grey", about = "grey or silver hair" },
+  { id = "white", about = "white hair" },
+]
+
+[[field]]
+id = "hair-texture"
+group = "overview"
+about = "Natural curl pattern of the head hair (FISWG hair texture). Omit when hairline = \"bald\"."
+type = "choice"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "straight", about = "lies flat without wave or curl" },
+  { id = "wavy", about = "loose S-shaped bends" },
+  { id = "curly", about = "defined spirals or ringlets" },
+  { id = "coily", about = "tight, dense curls or coils" },
+]
+
+[[field]]
+id = "hair-style"
+group = "overview"
+about = "Cut, length, parting, bangs and silhouette of the head hair, without colour or curl pattern (for example: shoulder-length bob with side part). Omit when hairline = \"bald\"."
+type = "text"
+identity = true
+check = "model"
+source = ["fiswg-features", "model-sheet", "celeba-consistency"]
+
+# --- features ---
+
+[[field]]
+id = "eye-shape"
+group = "features"
+about = "Eye opening contour, lid fold and corner tilt; combine values such as [\"almond\", \"monolid\", \"upturned\"] (FISWG eyes and eyelids)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "model-sheet"]
+values = [
+  { id = "almond", about = "tapered inner and outer corners" },
+  { id = "round", about = "tall, open eye contour" },
+  { id = "hooded", about = "brow bone fold covers part of the upper lid" },
+  { id = "monolid", about = "smooth upper lid without a crease fold" },
+  { id = "deep-set", about = "eyes set back under a prominent brow ridge" },
+  { id = "downturned", about = "outer corners sit lower than inner corners" },
+  { id = "upturned", about = "outer corners lift above inner corners" },
+]
+
+[[field]]
+id = "eyebrows"
+group = "features"
+about = "Shape, thickness, arch and spacing of the eyebrows (for example: thick, straight, joined at the bridge)."
+type = "text"
+identity = true
+check = "model"
+source = ["fiswg-features", "makehuman-human"]
+
+[[field]]
+id = "nose"
+group = "features"
+about = "Nasal bridge profile, tip shape and nostril width; combine values such as [\"aquiline\", \"narrow\"] (FISWG nose)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "straight", about = "even, straight bridge and balanced tip" },
+  { id = "aquiline", about = "high, slightly curved or hooked bridge" },
+  { id = "button", about = "short, rounded tip" },
+  { id = "upturned", about = "concave bridge with lifted tip" },
+  { id = "broad", about = "wide bridge and flared nostrils" },
+  { id = "narrow", about = "slender bridge and narrow base" },
+]
+
+[[field]]
+id = "lips"
+group = "features"
+about = "Lip fullness, mouth width and Cupid's bow definition; combine values such as [\"full\", \"wide\", \"bowed\"] (FISWG mouth)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "model-sheet"]
+values = [
+  { id = "thin", about = "narrow vermilion border on upper and lower lips" },
+  { id = "medium", about = "balanced upper and lower lip fullness" },
+  { id = "full", about = "generous vertical fullness on both lips" },
+  { id = "wide", about = "broad mouth line across the lower face" },
+  { id = "narrow", about = "compact mouth width" },
+  { id = "bowed", about = "sharply defined Cupid's bow on the upper lip" },
+]
+
+[[field]]
+id = "cheekbones"
+group = "features"
+about = "Cheekbone prominence and cheek soft-tissue volume; combine values such as [\"high\", \"hollow\"] (FISWG cheeks)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "high", about = "defined upper cheekbones close beneath the eyes" },
+  { id = "prominent", about = "sculpted, noticeable cheekbone contour" },
+  { id = "soft", about = "gentle transition without sharp bone edges" },
+  { id = "full", about = "rounded, soft-tissue cheek volume" },
+  { id = "hollow", about = "sunken lower cheek plane beneath the bone" },
+]
+
+[[field]]
+id = "jawline"
+group = "features"
+about = "Shape, width and definition of the lower jaw from ear to chin (FISWG jawline)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "soft", about = "rounded jawline with minimal gonial angle" },
+  { id = "defined", about = "clear mandible line from ear to chin" },
+  { id = "square", about = "angular jaw corners" },
+  { id = "narrow", about = "slender lower jaw tapering toward the chin" },
+  { id = "wide", about = "broad lower jaw across the gonial angles" },
+]
+
+[[field]]
+id = "chin"
+group = "features"
+about = "Chin contour, prominence and cleft; combine values such as [\"square\", \"cleft\"] (FISWG chin)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "rounded", about = "smooth, curved chin contour" },
+  { id = "pointed", about = "narrow, tapered chin" },
+  { id = "square", about = "broad, flat-bottomed chin" },
+  { id = "cleft", about = "visible central dimple or groove in the chin" },
+  { id = "receding", about = "chin set back behind the lower lip line" },
+  { id = "prominent", about = "strong, forward-projecting chin" },
+]
+
+# --- surface ---
+
+[[field]]
+id = "facial-hair"
+group = "surface"
+about = "Beard, moustache, stubble or sideburns; combine zones such as [\"moustache\", \"sideburns\"] (FISWG facial hair; CelebA facial hair attributes). When hairline = \"bald\" or beard colour differs from head hair, include colour or grooming as an open value or in words.md."
+type = "choices"
+open = true
+identity = false
+check = "model"
+source = ["fiswg-features", "fiswg-stability", "celeba-consistency"]
+values = [
+  { id = "none", about = "clean-shaven or smooth" },
+  { id = "stubble", about = "short, visible growth across jaw and lip" },
+  { id = "moustache", about = "hair above the upper lip only" },
+  { id = "goatee", about = "hair around the mouth and chin" },
+  { id = "sideburns", about = "hair growing down the sides of the face in front of the ears" },
+  { id = "short-beard", about = "trimmed full beard close to the jaw" },
+  { id = "full-beard", about = "long or thick full beard" },
+]
+
+[[field]]
+id = "skin-texture"
+group = "surface"
+about = "Surface quality and scattered markings of the skin; combine values such as [\"natural-pores\", \"freckled\"] (FISWG skin and marks)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features"]
+values = [
+  { id = "smooth", about = "even surface with minimal pores or texture" },
+  { id = "natural-pores", about = "realistic skin grain and subtle variation" },
+  { id = "weathered", about = "sun-worn, coarse or textured skin" },
+  { id = "freckled", about = "scattered freckles across nose and cheeks" },
+  { id = "blemished", about = "visible unevenness, redness or marks" },
+]
+
+[[field]]
+id = "facial-lines"
+group = "surface"
+about = "Visible creases, folds and wrinkles (FISWG facial lines)."
+type = "choices"
+open = true
+identity = true
+check = "model"
+source = ["fiswg-features", "fiswg-stability"]
+values = [
+  { id = "none", about = "no visible creases or age lines" },
+  { id = "forehead", about = "horizontal lines across the forehead" },
+  { id = "frown-lines", about = "vertical creases between the brows" },
+  { id = "crows-feet", about = "lines radiating from the outer eye corners" },
+  { id = "nasolabial", about = "folds from nose wings to mouth corners" },
+  { id = "marionette", about = "lines running down from mouth corners" },
+  { id = "under-eye", about = "creases or bags beneath the lower lids" },
+]
+
+[[field]]
+id = "distinguishing-marks"
+group = "surface"
+about = "Permanent marks, body modifications and where they sit: moles, birthmarks, scars, tattoos or permanent piercings/gauges (removable earrings and jewellery belong in attire; FISWG scars, marks, alterations)."
+type = "list"
+identity = true
+check = "model"
+source = ["fiswg-features", "fiswg-stability"]
+
+[[field]]
+id = "cosmetics"
+group = "surface"
+about = "Makeup, lip colour, eyeliner or face paint, when worn (FISWG alterations)."
+type = "text"
+identity = false
+check = "model"
+source = ["fiswg-features"]
+
+# --- expression ---
+
+[[field]]
+id = "expression"
+group = "expression"
+about = "Overall facial expression (VRM 1.0 presets and W3C EmotionML everyday categories, or an open phrase)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["vrm-expressions", "w3c-emotion-voc", "facs-cheat-sheet", "model-sheet"]
+values = [
+  { id = "neutral", about = "composed, resting face" },
+  { id = "relaxed", about = "soft, at-ease expression" },
+  { id = "happy", about = "warm, smiling or upbeat" },
+  { id = "confident", about = "assured, steady poise" },
+  { id = "interested", about = "attentive, engaged look" },
+  { id = "surprised", about = "raised brows and wide opening" },
+  { id = "sad", about = "downcast, sorrowful" },
+  { id = "angry", about = "tense brows and compressed jaw" },
+  { id = "worried", about = "furrowed inner brows, concerned" },
+]
+
+[[field]]
+id = "eyelids"
+group = "expression"
+about = "How open the eyelids are, from wide-open to shut."
+type = "choice"
+identity = false
+check = "code"
+source = ["mediapipe-blendshapes", "liveportrait", "facs-cheat-sheet", "govuk-passport-photo"]
+values = [
+  { id = "wide", about = "upper lid raised, bright and alert" },
+  { id = "open", about = "normal, open lids" },
+  { id = "relaxed", about = "slightly lowered upper lids, calm or tired" },
+  { id = "squinting", about = "narrowed lids and tightened lower lid" },
+  { id = "closed", about = "eyes shut or blinking" },
+]
+
+[[field]]
+id = "mouth-state"
+group = "expression"
+about = "Static lip and jaw posture on a frame (closed, parted, open, or smiling)."
+type = "choice"
+identity = false
+check = "code"
+source = ["mediapipe-blendshapes", "liveportrait", "facs-cheat-sheet", "vrm-expressions", "govuk-passport-photo"]
+values = [
+  { id = "closed", about = "lips together, resting jaw" },
+  { id = "parted", about = "lips slightly open, relaxed" },
+  { id = "open", about = "jaw dropped with mouth open" },
+  { id = "smiling-closed", about = "corners lifted with lips together" },
+  { id = "smiling-open", about = "smiling with teeth or mouth open" },
+]
+
+[[field]]
+id = "gaze"
+group = "expression"
+about = "Where the eyes look in camera space (camera = straight into the lens; left, right, up, down = off-axis in the viewer's frame)."
+type = "choice"
+identity = false
+check = "code"
+source = ["mediapipe-blendshapes", "mediapipe-face-landmarker", "govuk-passport-photo", "liveportrait"]
+values = [
+  { id = "camera", about = "direct eye contact with the camera lens" },
+  { id = "left", about = "eyes turned toward the left edge of the frame" },
+  { id = "right", about = "eyes turned toward the right edge of the frame" },
+  { id = "up", about = "eyes raised upward in the frame" },
+  { id = "down", about = "eyes lowered downward in the frame" },
+]
+
+[[field]]
+id = "head-yaw"
+group = "expression"
+about = "Left-right head turn relative to the camera in the viewer's frame."
+type = "choice"
+identity = false
+check = "code"
+source = ["mediapipe-face-landmarker", "liveportrait", "model-sheet", "govuk-passport-photo"]
+values = [
+  { id = "frontal", about = "facing straight ahead" },
+  { id = "slight-left", about = "turned slightly toward the viewer's left (about 10–25 degrees)" },
+  { id = "slight-right", about = "turned slightly toward the viewer's right (about 10–25 degrees)" },
+  { id = "three-quarter-left", about = "turned three-quarters toward the viewer's left (about 25–60 degrees)" },
+  { id = "three-quarter-right", about = "turned three-quarters toward the viewer's right (about 25–60 degrees)" },
+  { id = "profile-left", about = "side profile facing the viewer's left (above 60 degrees)" },
+  { id = "profile-right", about = "side profile facing the viewer's right (above 60 degrees)" },
+]
+
+# --- dress ---
+
+[[field]]
+id = "eyewear"
+group = "dress"
+about = "Glasses or sunglasses worn on the face."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["govuk-passport-photo", "celeba-consistency", "celebamask-hq"]
+values = [
+  { id = "none", about = "no glasses" },
+  { id = "thin-frame", about = "light metal or thin acetate frames, clear lenses" },
+  { id = "thick-frame", about = "bold or dark frames, clear lenses" },
+  { id = "rimless", about = "frameless clear lenses" },
+  { id = "tinted", about = "lightly tinted lenses, eyes still visible" },
+  { id = "sunglasses", about = "dark lenses hiding the eyes" },
+]
+
+[[field]]
+id = "headwear"
+group = "dress"
+about = "Hat, head covering, headband or headset worn on the head (kept separate from attire so outfit changes do not drop permanent headwear)."
+type = "choice"
+open = true
+identity = false
+check = "model"
+source = ["govuk-passport-photo", "celeba-consistency", "celebamask-hq"]
+values = [
+  { id = "none", about = "nothing worn on the head" },
+  { id = "cap", about = "peaked or casual cap" },
+  { id = "hat", about = "brimmed hat or beanie" },
+  { id = "headscarf", about = "scarf, hijab, turban or head covering" },
+  { id = "headband", about = "band across forehead or crown" },
+  { id = "headset", about = "headphones or comms headset" },
+]
+
+[[field]]
+id = "attire"
+group = "dress"
+about = "Visible framing garments, collar, neckline and removable jewellery (earrings, necklaces) around the shoulders (permanent piercings belong in distinguishing-marks; headwear belongs in headwear)."
+type = "text"
+identity = false
+check = "model"
+source = ["model-sheet", "makehuman-human", "govuk-passport-photo", "celebamask-hq", "bfl-character-consistency"]
+
+# --- sources ---
+
+[[source]]
+id = "fiswg-features"
+title = "Facial Image Comparison Feature List for Morphological Analysis (v2.0)"
+url = "https://fiswg.org/FISWG_Morph_Analysis_Feature_List_v2.0_20180911.pdf"
+about = "19 anatomical facial components and descriptors: skin luminance/colour/texture, face outline, composition/proportions, hair, eyebrows, eyes, cheeks, nose, mouth, chin, jawline, facial hair, lines, scars, marks and alterations"
+
+[[source]]
+id = "fiswg-stability"
+title = "Physical Stability of Facial Features of Adults (v2.0)"
+url = "https://fiswg.org/fiswg_physical_stability_of_facial_features_of_adults_v2.0_2021.05.28.pdf"
+about = "stability of adult facial features over time versus mutable traits (hairline, facial hair, facial lines, scars, marks and alterations)"
+
+[[source]]
+id = "face-perception"
+title = "Face perception (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Face_perception"
+about = "holistic and configural processing of spatial relationships between facial features versus single-feature recognition"
+
+[[source]]
+id = "caricature"
+title = "Caricature (Wikipedia)"
+url = "https://en.wikipedia.org/wiki/Caricature"
+about = "Brennan and Mo et al.: recognition comes from deviations from the average face, weighted toward low-variance spacing such as eye separation"
+
+[[source]]
+id = "monk-skin-tone"
+title = "Consensus and Subjectivity of Skin Tone Annotation for ML Fairness (arXiv:2305.09073)"
+url = "https://arxiv.org/html/2305.09073v3"
+about = "10-shade Monk Skin Tone visual scale and perceived attribute annotation across gender presentation, skin tone and age"
+
+[[source]]
+id = "makehuman-human"
+title = "MakeHuman human model API (human.py)"
+url = "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/apps/human.py"
+about = "parametric human attributes: age in years (setAgeYears), gender (setGender), muscle and body proportions (setMuscle, setBodyProportions), eyes, eyebrows, hair and clothes proxies"
+
+[[source]]
+id = "vrm-expressions"
+title = "VRM 1.0 Specification: VRMC_vrm.expressions"
+url = "https://raw.githubusercontent.com/vrm-c/vrm-specification/master/specification/VRMC_vrm-1.0/expressions.md"
+about = "open 3D avatar expression presets (neutral, happy, angry, sad, relaxed, surprised), blink and lip-sync overrides"
+
+[[source]]
+id = "w3c-emotion-voc"
+title = "W3C Vocabularies for EmotionML"
+url = "https://www.w3.org/TR/emotion-voc/"
+about = "Ekman basic six and Cowie everyday emotion categories used for facial expression labels"
+
+[[source]]
+id = "facs-cheat-sheet"
+title = "FACS Cheat Sheet (Melinda Ozel)"
+url = "https://melindaozel.com/facs-cheat-sheet/"
+about = "Facial Action Coding System breakdown across brows, eyelids, cheeks, nose, lips and jaw"
+
+[[source]]
+id = "model-sheet"
+title = "Model sheet (character design reference)"
+url = "https://en.wikipedia.org/wiki/Model_sheet"
+about = "character continuity sheets: head shape, hair length and style, eye and mouth size/position, model rotation, basic expressions and attire"
+
+[[source]]
+id = "govuk-passport-photo"
+title = "Rules for digital passport photos (GOV.UK)"
+url = "https://www.gov.uk/photos-for-passports"
+about = "portrait criteria for glasses, tinted lenses, sunglasses, head coverings, facing forwards, camera gaze, plain expression and closed mouth"
+
+[[source]]
+id = "mediapipe-face-landmarker"
+title = "MediaPipe Face Landmarker"
+url = "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker"
+about = "478 3D facial mesh landmarks and 4x4 facial transformation matrix from canonical face coordinates"
+
+[[source]]
+id = "mediapipe-blendshapes"
+title = "MediaPipe Face Landmarker Python Blendshapes enum (face_landmarker.py)"
+url = "https://raw.githubusercontent.com/google-ai-edge/mediapipe/master/mediapipe/tasks/python/vision/face_landmarker.py"
+about = "the 52 ARKit-compatible blendshape names (including EYE_BLINK_*, EYE_SQUINT_*, EYE_WIDE_*, EYE_LOOK_*, JAW_OPEN, MOUTH_CLOSE, MOUTH_SMILE_*)"
+
+[[source]]
+id = "liveportrait"
+title = "LivePortrait inference configuration"
+url = "https://raw.githubusercontent.com/KwaiVGI/LivePortrait/main/src/config/inference_config.py"
+about = "portrait animation regions (exp, pose, lip, eyes) and eye/lip retargeting controls"
+
+[[source]]
+id = "celeba-consistency"
+title = "Consistency and Accuracy of CelebA Attribute Values (Wu et al., arXiv:2210.07356)"
+url = "https://arxiv.org/html/2210.07356"
+about = "all 40 CelebA facial attributes and empirical inter-annotator consistency (high on eyeglasses/bald/facial hair, low on binary geometry tags)"
+
+[[source]]
+id = "celebamask-hq"
+title = "CelebAMask-HQ (switchablenorms/CelebAMask-HQ)"
+url = "https://raw.githubusercontent.com/switchablenorms/CelebAMask-HQ/master/README.md"
+about = "19 facial component and accessory classes: skin, nose, eyes, eyebrows, ears, mouth, lip, hair, hat, eyeglass, earring, necklace, neck and cloth"
+
+[[source]]
+id = "bfl-prompting-building"
+title = "Black Forest Labs: Building a Good Prompt (FLUX)"
+url = "https://docs.bfl.ml/guides/prompting_unified_building.md"
+about = "structured concrete visual detail over generic quality buzzwords such as masterpiece"
+
+[[source]]
+id = "bfl-prompting-technical"
+title = "Black Forest Labs: Technical Parameters (FLUX 3 Image)"
+url = "https://docs.bfl.ml/guides/prompting_unified_technical.md"
+about = "working without negative prompts by replacing negative phrases with positive visual descriptions"
+
+[[source]]
+id = "bfl-character-consistency"
+title = "Black Forest Labs: Character & Style Consistency (FLUX.2)"
+url = "https://docs.bfl.ml/guides/usecases_editing_character_consistency.md"
+about = "multi-reference editing preserving face, clothing, proportions and style across scene changes"
+
+[[source]]
+id = "google-image-generation"
+title = "Google AI Studio: Nano Banana image generation"
+url = "https://aistudio.google.com/docs/image-generation.md"
+about = "hyper-specific physical details, 360-degree character reference workflows and semantic negative prompts"
+
+[[source]]
+id = "openai-image-prompting"
+title = "OpenAI API: Image prompting (GPT-Image-2.6)"
+url = "https://developers.openai.com/api/docs/guides/image-prompting.md"
+about = "repeating character traits across scenes, preserving face/features/skin tone/body shape/proportions, and explicit do-not-change clauses"
